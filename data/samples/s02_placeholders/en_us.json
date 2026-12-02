@@ -1,0 +1,10 @@
+{
+  "tooltip.craftcore.energy": "Stored: %s / %s FE",
+  "tooltip.craftcore.rate": "%1$s FE/t for %2$s ticks",
+  "tooltip.craftcore.status": "§aRunning §7(%d%%)",
+  "message.craftcore.welcome": "Welcome, {0}!\nYour machine is ready.",
+  "gui.craftcore.progress": "Progress: %.1f%%",
+  "book.craftcore.intro": "$(l)Steam Power$(/l) needs $(item)Water$().",
+  "tooltip.craftcore.shift": "Hold §eShift§r for details",
+  "message.craftcore.error": "Cannot place %s at %s, %s, %s"
+}

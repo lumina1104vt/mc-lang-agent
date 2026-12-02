@@ -1,0 +1,8 @@
+{
+  "item.craftcore.copper_gear": "Copper Gear",
+  "item.craftcore.iron_plate": "Iron Plate",
+  "block.craftcore.steam_boiler": "Steam Boiler",
+  "block.craftcore.coal_generator": "Coal Generator",
+  "item.craftcore.wrench": "Wrench",
+  "itemGroup.craftcore": "CraftCore"
+}

@@ -1,0 +1,137 @@
+[
+  {
+    "id": "T01",
+    "name": "單一語言檔（簡單名詞）",
+    "path": "data/samples/s01_simple/en_us.json",
+    "lang": "zh_tw",
+    "expect": {
+      "ok": true,
+      "pack": true,
+      "placeholder_errors": 0,
+      "missing_keys": 0,
+      "extra_keys": 0
+    }
+  },
+  {
+    "id": "T02",
+    "name": "單一語言檔（大量佔位符與格式碼）",
+    "path": "data/samples/s02_placeholders/en_us.json",
+    "lang": "zh_tw",
+    "expect": {
+      "ok": true,
+      "pack": true,
+      "placeholder_errors": 0,
+      "missing_keys": 0
+    }
+  },
+  {
+    "id": "T03",
+    "name": "單一模組 jar",
+    "path": "data/samples/s03_single_jar/craftcore.jar",
+    "lang": "zh_tw",
+    "expect": {
+      "ok": true,
+      "pack": true,
+      "placeholder_errors": 0,
+      "missing_keys": 0
+    }
+  },
+  {
+    "id": "T04",
+    "name": "模組 jar + 參照語言簡體中文",
+    "path": "data/samples/s04_with_reference/craftcore.jar",
+    "lang": "zh_tw",
+    "ref": "zh_cn",
+    "expect": {
+      "ok": true,
+      "pack": true,
+      "placeholder_errors": 0,
+      "missing_keys": 0
+    }
+  },
+  {
+    "id": "T05",
+    "name": "模組包資料夾（多個 jar，含一個無語言檔的 jar）",
+    "path": "data/samples/s05_modpack",
+    "lang": "zh_tw",
+    "expect": {
+      "ok": true,
+      "pack": true,
+      "placeholder_errors": 0,
+      "missing_keys": 0
+    }
+  },
+  {
+    "id": "T06",
+    "name": "原版術語沿用（Diamond、Iron、Gold 等）",
+    "path": "data/samples/s06_term_check/en_us.json",
+    "lang": "zh_tw",
+    "expect": {
+      "ok": true,
+      "pack": true,
+      "placeholder_errors": 0,
+      "missing_keys": 0
+    }
+  },
+  {
+    "id": "T07",
+    "name": "語言檔 JSON 損壞",
+    "path": "data/samples/s07_broken_json/en_us.json",
+    "lang": "zh_tw",
+    "expect": {
+      "pack": false
+    }
+  },
+  {
+    "id": "T08",
+    "name": "jar 內只有 zh_cn、沒有 en_us",
+    "path": "data/samples/s08_no_en_us/foreign.jar",
+    "lang": "zh_tw",
+    "expect": {
+      "pack": false
+    }
+  },
+  {
+    "id": "T09",
+    "name": "空的語言檔",
+    "path": "data/samples/s09_empty/en_us.json",
+    "lang": "zh_tw",
+    "expect": {
+      "pack": false
+    }
+  },
+  {
+    "id": "T10",
+    "name": "較大的語言檔（90 筆，需分多批）",
+    "path": "data/samples/s10_large/en_us.json",
+    "lang": "zh_tw",
+    "expect": {
+      "ok": true,
+      "pack": true,
+      "placeholder_errors": 0,
+      "missing_keys": 0,
+      "extra_keys": 0
+    }
+  },
+  {
+    "id": "T11",
+    "name": "路徑不存在",
+    "path": "data/samples/not_exist",
+    "lang": "zh_tw",
+    "expect": {
+      "pack": false
+    }
+  },
+  {
+    "id": "T12",
+    "name": "日文為目標語言",
+    "path": "data/samples/s01_simple/en_us.json",
+    "lang": "日文",
+    "expect": {
+      "ok": true,
+      "pack": true,
+      "placeholder_errors": 0,
+      "missing_keys": 0
+    }
+  }
+]
