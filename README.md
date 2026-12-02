@@ -69,7 +69,7 @@ podman run -it --rm --env-file .env -v ... mc-lang-agent \
 2. 對每個語言檔：`read_lang_file` 讀一批（預設 15 筆）→ `lookup_term` 查原版譯名 → 模型翻譯 → `validate_translation` 驗證。
 3. 驗證不過的 key 附原因退回，模型只重譯那些 key；超過 `MAX_RETRIES` 的 key 沿用原文並標示失敗。
 4. `build_resource_pack` 輸出 zip：key 集合與原檔一致，沒翻到的沿用原文。
-5. Agent 中途失敗時，流程仍會用已通過的譯文補打包。
+5. Agent 中途失敗時，只要有譯文通過驗證，流程仍會補打包；一筆都沒有就不輸出。
 
 驗證規則（`src/lang_agent/validate.py`）：`%s`、`%d`、`%1$s`、`%.1f`、`%%`、`{0}`、`{name}`、`§a` 色碼、`$(…)`、換行的數量都要與原文相同；譯文不可為空。
 
@@ -107,4 +107,5 @@ Containerfile  requirements.txt  .env.example
 
 - 只處理 JSON 語言檔（1.13 以後的格式），不處理舊版 `.lang`、書本、材質或寫在程式碼／KubeJS 腳本裡的文字。
 - 小模型的翻譯品質無法由規則判斷，驗證只保證格式與完整性；術語是否合適靠術語庫與參照語言輔助。
+- 同類型的未編號格式符（例如四個 `%s`）被調換順序，規則驗證抓不到（見 `documents/failure-cases.md` 失敗 5）。
 - 整個模組包的處理時間與模型速度成正比。

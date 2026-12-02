@@ -30,7 +30,8 @@ SYSTEM_PROMPT = """你是 Minecraft 模組語言檔翻譯助手。你的工作�
 4. 所有檔案處理完，呼叫一次 build_resource_pack 輸出資源包，然後用一兩句話回報結果。
 
 翻譯規則：
-- %s、%d、%1$s、{{0}}、§a 色碼、$(…)、換行都要原樣保留，數量不能增減，順序可依語法調整。
+- %s、%d、%1$s、{{0}}、§a 色碼、$(…)、換行都要原樣保留，數量不能增減。
+  沒有編號的 %s、%d 依出現順序代入參數，順序不可對調；語序需要調整時，改用有編號的 %1$s、%2$s。
 - key 要原封不動，不要翻譯 key，不要新增或漏掉 key。
 - 品牌、模組名、單位縮寫（例如 FE、RF、mB）保持原文。
 - 真的無法判斷（同一個詞有多種合理譯法、與原版用法衝突）才呼叫 ask_user，問題要具體並附上你的建議。
@@ -79,7 +80,7 @@ def run(session: Session, ask_fn: Callable[[str], str], on_event: Callable[[dict
         error = f"{type(e).__name__}: {e}"
         emit({"type": "error", "text": error})
     fallback = False
-    if session.pack_path is None and session.files:
+    if session.pack_path is None and any(st.done for st in session.files.values()):
         finalize_pack(session)
         fallback = True
         emit({"type": "info", "text": "Agent 沒有自己打包，已用目前通過驗證的譯文補打包"})

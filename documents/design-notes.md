@@ -51,6 +51,6 @@ LangChain Agent（ReAct，Ollama dsv4p-qwen3.5:9b）
 | jar 損壞、JSON 格式錯誤、沒有 `en_us.json`、空檔 | 加入警告並略過，其他檔案照常處理 |
 | 佔位符或格式碼被改動、漏譯、多出 key | `validate_translation` 退回並說明原因，模型重譯 |
 | 同一個 key 反覆失敗 | 超過重試上限後沿用原文並標示失敗 |
-| 模型逾時／無限輸出／連線失敗 | `LLM_TIMEOUT`、`MAX_OUTPUT_TOKENS` 擋住；流程補打包並報告 |
+| 模型逾時／無限輸出／連線失敗 | `LLM_TIMEOUT`、`MAX_OUTPUT_TOKENS` 擋住；已有通過的譯文就補打包並報告，一筆都沒有就不輸出資源包 |
 | Agent 迴圈不收斂 | `MAX_STEPS` 結束，補打包 |
 | 找不到原版語言檔 | 術語檢索停用，Agent 自行判斷並在啟動訊息中說明 |

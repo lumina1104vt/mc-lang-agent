@@ -98,7 +98,7 @@ def build_tools(session: Session, ask_fn: Callable[[str], str]) -> list:
     def validate_translation(file_id: str, translations: Any) -> str:
         """提交一批譯文做驗證。translations 是 {key: 譯文} 物件，key 要用 read_lang_file 給的原 key。
         通過的條目會被存下；沒通過的會列出原因，請只針對那些 key 修正後再提交一次。
-        檢查項目：key 完整、%s/%d/{0}/§a 等佔位符與格式碼數量要和原文一樣、不可空白。"""
+        檢查項目：key 完整、%s/%d/{0}/§a 等佔位符與格式碼數量要和原文一樣、沒有編號的 %s/%d 順序不可對調、不可空白。"""
         counted("validate_translation")
         session.stats["validations"] += 1
         st = session.files.get(file_id)
@@ -166,7 +166,8 @@ def finalize_pack(session: Session, name: str = "translation_pack") -> dict:
         base = mods.setdefault(st.mod.modid, {})
         for k, v in merged.items():
             base.setdefault(k, v)
-    out = Path(session.config.output_dir) / f"{name}_{session.target}.zip"
+    stem = name if name.endswith(session.target) else f"{name}_{session.target}"
+    out = Path(session.config.output_dir) / f"{stem}.zip"
     build_pack(out, session.target, mods, session.config.pack_format)
     session.pack_path = str(out)
     return {"pack": str(out), "mods": len(mods), "files": session.summary()}

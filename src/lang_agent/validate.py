@@ -21,6 +21,14 @@ def tokens(text: str) -> Counter:
     return c
 
 
+# 沒有編號的格式符（%s %d %.1f…），參數依出現順序代入，所以順序不能換
+_PLAIN_RE = re.compile(r"%(?![0-9]+\$)[-#+ 0,(]*\d*(?:\.\d+)?[a-zA-Z]")
+
+
+def plain_sequence(text: str) -> list[str]:
+    return [m[-1] for m in _PLAIN_RE.findall(text)]
+
+
 def has_letters(text: str) -> bool:
     return any(ch.isalpha() for ch in text)
 
@@ -37,6 +45,11 @@ def check_entry(source: str, translated) -> list[str]:
         errs.append(f"缺少佔位符或格式碼 {tok!r}（原文 {n} 個）")
     for tok, n in (dst_t - src_t).items():
         errs.append(f"多出佔位符或格式碼 {tok!r}")
+    if not errs:
+        a, b = plain_sequence(source), plain_sequence(translated)
+        if a != b:
+            errs.append("沒有編號的 %s/%d 等格式符順序與原文不同，參數會代入錯誤的位置；"
+                        "要調整語序請改用 %1$s、%2$s 這種有編號的寫法")
     return errs
 
 

@@ -32,3 +32,17 @@ def test_check_batch_reports_missing_extra_and_bad():
     ok, bad = check_batch(src, ["a", "b", "c"], {"a": "紅寶石", "b": "嗨", "z": "?"})
     assert ok == {"a": "紅寶石"}
     assert set(bad) == {"b", "c", "z"}
+
+
+def test_known_limit_same_type_reorder_is_not_detectable():
+    # 真實案例（T02）：模型把 "Cannot place %s at %s, %s, %s" 的方塊名稱移到最後。
+    # 四個都是 %s，規則看不出順序被換掉；這是規則驗證的已知限制（見 documents/failure-cases.md）。
+    assert check_entry("Cannot place %s at %s, %s, %s", "無法在 %s, %s, %s 放置 %s") == []
+
+
+def test_numbered_placeholders_may_be_reordered():
+    assert check_entry("%1$s FE/t for %2$s ticks", "%2$s 刻內每刻 %1$s FE") == []
+
+
+def test_mixed_types_order_is_checked():
+    assert check_entry("%s has %d items", "%d 個物品屬於 %s")

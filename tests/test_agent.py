@@ -62,7 +62,22 @@ def test_agent_crash_still_builds_partial_pack(config, jar, vanilla_assets):
     s = Session(config=config, target="zh_tw", path=str(jar))
     res = run(s, lambda q: "", llm=FakeToolModel(responder=responder))
     assert res["error"] and "TimeoutError" in res["error"]
-    assert res["pack"] and res["fallback_pack"] and not res["ok"]
+    assert res["pack"] is None and not res["ok"]      # 一筆都沒翻到就不輸出資源包
+
+
+def test_agent_crash_after_some_progress_builds_partial_pack(config, jar, vanilla_assets):
+    state = {"n": 0}
+    inner = good_policy(str(jar))
+
+    def responder(messages):
+        state["n"] += 1
+        if state["n"] > 5:
+            raise TimeoutError("LLM 逾時")
+        return inner(messages)
+
+    s = Session(config=config, target="zh_tw", path=str(jar))
+    res = run(s, lambda q: "", llm=FakeToolModel(responder=responder))
+    assert res["error"] and res["pack"] and res["fallback_pack"] and not res["ok"]
 
 
 def test_step_limit_stops_runaway_loop(config, jar, vanilla_assets):

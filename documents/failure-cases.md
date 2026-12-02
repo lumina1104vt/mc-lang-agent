@@ -24,4 +24,17 @@
 
 ## 真實模型批次測試觀察到的失敗
 
-> 以 `python -m lang_agent.eval_cases --tag baseline` 在 `dsv4p-qwen3.5:9b` 上實測後，把失敗案例、原因與改善方法寫在這裡。
+### 失敗 4：連不上 LLM server，產生了沒有任何翻譯的資源包
+
+- **失敗狀況**：第一次在 Ubuntu 跑 T01～T03，每個案例 0.5 秒就失敗，錯誤是 `OpenAIConnectionError: Connection error.`。報告顯示「已翻譯 0、未處理 6」，卻仍輸出了一個資源包。
+- **原因**：`.env` 的 `LLM_API_BASE` 還是範例值 `http://your-llm-server:11434/v1`。連線失敗時，流程會「用目前已通過的譯文補打包」，而沒有任何譯文時，補打包出來的是一個全是英文原文的 zip，看起來像成品。
+- **解決方法**：改 `.env` 後三個案例都通過。程式修正：Agent 失敗時，只有至少一筆譯文通過驗證才補打包；沒有任何翻譯就不輸出資源包。測試 `test_agent_crash_still_builds_partial_pack`（沒進度，不輸出）與 `test_agent_crash_after_some_progress_builds_partial_pack`（有進度，補打包）保護。
+
+### 失敗 5：同類型的 `%s` 被調換順序，規則驗證抓不到
+
+- **失敗狀況**（T02，`documents/results/baseline/T02.log`）：原文 `Cannot place %s at %s, %s, %s`（方塊名稱、x、y、z），模型譯成 `無法在 %s, %s, %s 放置 %s`。四個 `%s` 的數量沒錯，驗證通過，但遊戲會把方塊名稱顯示在座標的位置、把座標的第三個值顯示在方塊名稱的位置。
+- **原因**：（1）系統提示詞原本寫了「順序可依語法調整」，對沒有編號的 `%s` 是錯誤的指示；（2）沒有編號的 `%s` 依序代入參數，但四個都是同一種類型，規則只能比對「數量」與「類型順序」，無法得知它們各自代表什麼。
+- **解決方法**：
+  1. 系統提示詞改成「沒有編號的 `%s`、`%d` 依出現順序代入參數，順序不可對調；語序需要調整時改用 `%1$s`、`%2$s`」。
+  2. `validate.py` 新增：不同類型的未編號格式符（例如 `%s` 與 `%d`）順序必須與原文相同，測試 `test_mixed_types_order_is_checked` 保護。
+  3. **仍無法偵測**同類型 `%s` 的順序對調，這是純規則驗證的限制，測試 `test_known_limit_same_type_reorder_is_not_detectable` 明確記錄這個現況。要解決需要人工抽查或另一道語意檢查，列為已知限制與後續改進方向。

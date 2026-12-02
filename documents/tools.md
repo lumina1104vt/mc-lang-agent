@@ -47,7 +47,7 @@ Agent 是 LangChain 1.x 的 tool-calling Agent（`langchain.agents.create_agent`
 | 目的 | 提交一批譯文做規則驗證；通過的條目存入工作階段，沒通過的退回並說明原因 |
 | 輸入 | `file_id`、`translations`（`{key: 譯文}`，也接受 JSON 字串） |
 | 輸出 | `accepted`（通過數）、`rejected`（`{key: [錯誤原因]}`）、`remaining`、可能有 `gave_up`、`done` |
-| 檢查項目 | 譯文是字串且不是空白；`%s`、`%d`、`%1$s`、`%.1f`、`%%`、`{0}`、`{name}`、`§a` 色碼、Patchouli 的 `$(…)`、換行的數量都要與原文相同；key 必須在最近一次 `read_lang_file` 給的那批裡，漏掉的 key 也算失敗 |
+| 檢查項目 | 譯文是字串且不是空白；`%s`、`%d`、`%1$s`、`%.1f`、`%%`、`{0}`、`{name}`、`§a` 色碼、Patchouli 的 `$(…)`、換行的數量都要與原文相同；沒有編號的格式符若類型不同（如 `%s` 與 `%d`），順序也要與原文相同（同類型調換順序無法偵測，見失敗情境）；key 必須在最近一次 `read_lang_file` 給的那批裡，漏掉的 key 也算失敗 |
 | Error Handling | 每個 key 失敗超過 `MAX_RETRIES` 次就放棄：該 key 沿用英文原文、報告中標示失敗，並告訴模型繼續下一批（避免無限重試）；`translations` 不是物件、沒先呼叫 `read_lang_file` 都回 `error` |
 
 ## 6. `ask_user`
@@ -66,7 +66,7 @@ Agent 是 LangChain 1.x 的 tool-calling Agent（`langchain.agents.create_agent`
 | 目的 | 把所有已通過的譯文打包成資源包 zip |
 | 輸入 | `name`（只保留英數、`-`、`_`） |
 | 輸出 | `pack`（zip 路徑）、`mods`、各檔案進度；zip 內有 `pack.mcmeta` 與 `assets/<modid>/lang/<語言>.json` |
-| Error Handling | 每個語言檔的 key 集合與原檔一致：沒翻譯到、翻譯失敗的條目沿用英文原文，不含字母的條目沿用原值；沒有任何可翻譯的檔案時回 `error`、不輸出資源包 |
+| Error Handling | 每個語言檔的 key 集合與原檔一致：沒翻譯到、翻譯失敗的條目沿用英文原文，不含字母的條目沿用原值；沒有任何可翻譯的檔案時回 `error`、不輸出資源包；檔名若已以語言代碼結尾就不再重複加 |
 
 ## Agent 以外的保護
 
