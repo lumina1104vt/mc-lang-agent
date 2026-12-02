@@ -1,0 +1,122 @@
+[
+  {
+    "id": "H01",
+    "name": "礦物與錠",
+    "path": "data/samples/hw3/h01_ores_ingots/en_us.json",
+    "lang": "zh_tw",
+    "expect": {
+      "ok": true,
+      "pack": true,
+      "placeholder_errors": 0,
+      "missing_keys": 0
+    }
+  },
+  {
+    "id": "H02",
+    "name": "地獄物品",
+    "path": "data/samples/hw3/h02_nether/en_us.json",
+    "lang": "zh_tw",
+    "expect": {
+      "ok": true,
+      "pack": true,
+      "placeholder_errors": 0,
+      "missing_keys": 0
+    }
+  },
+  {
+    "id": "H03",
+    "name": "終界物品",
+    "path": "data/samples/hw3/h03_end/en_us.json",
+    "lang": "zh_tw",
+    "expect": {
+      "ok": true,
+      "pack": true,
+      "placeholder_errors": 0,
+      "missing_keys": 0
+    }
+  },
+  {
+    "id": "H04",
+    "name": "紅石元件",
+    "path": "data/samples/hw3/h04_redstone/en_us.json",
+    "lang": "zh_tw",
+    "expect": {
+      "ok": true,
+      "pack": true,
+      "placeholder_errors": 0,
+      "missing_keys": 0
+    }
+  },
+  {
+    "id": "H05",
+    "name": "工具與裝備",
+    "path": "data/samples/hw3/h05_tools/en_us.json",
+    "lang": "zh_tw",
+    "expect": {
+      "ok": true,
+      "pack": true,
+      "placeholder_errors": 0,
+      "missing_keys": 0
+    }
+  },
+  {
+    "id": "H06",
+    "name": "食物",
+    "path": "data/samples/hw3/h06_food/en_us.json",
+    "lang": "zh_tw",
+    "expect": {
+      "ok": true,
+      "pack": true,
+      "placeholder_errors": 0,
+      "missing_keys": 0
+    }
+  },
+  {
+    "id": "H07",
+    "name": "生物",
+    "path": "data/samples/hw3/h07_mobs/en_us.json",
+    "lang": "zh_tw",
+    "expect": {
+      "ok": true,
+      "pack": true,
+      "placeholder_errors": 0,
+      "missing_keys": 0
+    }
+  },
+  {
+    "id": "H08",
+    "name": "方塊",
+    "path": "data/samples/hw3/h08_blocks/en_us.json",
+    "lang": "zh_tw",
+    "expect": {
+      "ok": true,
+      "pack": true,
+      "placeholder_errors": 0,
+      "missing_keys": 0
+    }
+  },
+  {
+    "id": "H09",
+    "name": "功能方塊",
+    "path": "data/samples/hw3/h09_utility/en_us.json",
+    "lang": "zh_tw",
+    "expect": {
+      "ok": true,
+      "pack": true,
+      "placeholder_errors": 0,
+      "missing_keys": 0
+    }
+  },
+  {
+    "id": "H10",
+    "name": "附魔",
+    "path": "data/samples/hw3/h10_enchants/en_us.json",
+    "lang": "zh_tw",
+    "expect": {
+      "ok": true,
+      "pack": true,
+      "placeholder_errors": 0,
+      "missing_keys": 0
+    }
+  }
+]

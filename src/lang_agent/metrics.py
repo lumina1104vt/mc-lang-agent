@@ -23,7 +23,7 @@ def evaluate_pack(input_path: str, pack_path: str | None, target: str, vanilla: 
             src_by_mod.setdefault(m.modid, {}).update({k: v for k, v in src.items() if k not in src_by_mod.get(m.modid, {})})
     out = {"entries": sum(len(v) for v in src_by_mod.values()), "placeholder_errors": 0, "missing_keys": 0,
            "extra_keys": 0, "unchanged_with_letters": 0, "pack_valid": False,
-           "same_term_same_translation": None, "vanilla_term_match": None}
+           "same_term_same_translation": None, "vanilla_term_match": None, "vanilla_term_total": 0}
     if not pack_path or not Path(pack_path).is_file():
         out["missing_keys"] = out["entries"]
         return out
@@ -58,6 +58,7 @@ def evaluate_pack(input_path: str, pack_path: str | None, target: str, vanilla: 
     texts_multi = [v for v in by_text if sum(1 for m in src_by_mod.values() for x in m.values() if x == v) > 1]
     if texts_multi:
         out["same_term_same_translation"] = round(sum(len(by_text[v]) == 1 for v in texts_multi) / len(texts_multi), 3)
+    out["vanilla_term_total"] = vanilla_total
     if vanilla_total:
         out["vanilla_term_match"] = round(vanilla_hits / vanilla_total, 3)
     return out

@@ -4,7 +4,7 @@
 
 作業 2：LangChain tool-calling Agent（ReAct：模型決定 Tool Call → Observation → 下一步）+ 7 個 Tool + 自訂系統提示詞 + Textual TUI + Podman。
 
-交件文件在 `documents/`：[Tool 定義](documents/tools.md)、[設計說明（架構、技術選用、錯誤處理）](documents/design-notes.md)、[提示詞設計](documents/prompt-design.md)、[失敗情境](documents/failure-cases.md)、[執行追蹤](documents/execution-trace.md)、[測試資料與結果](documents/test-results.md)。測試案例在 `documents/test-cases.json`，測試資料在 `data/samples/`。
+交件文件在 `documents/`：[HW3 改進實驗設計](documents/hw3-experiment.md)、[Tool 定義](documents/tools.md)、[設計說明（架構、技術選用、錯誤處理）](documents/design-notes.md)、[提示詞設計](documents/prompt-design.md)、[失敗情境](documents/failure-cases.md)、[執行追蹤](documents/execution-trace.md)、[測試資料與結果](documents/test-results.md)。測試案例在 `documents/test-cases.json`，測試資料在 `data/samples/`。
 
 ## 系統需求
 

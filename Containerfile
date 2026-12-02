@@ -10,7 +10,7 @@ RUN python -c "from chromadb.utils.embedding_functions import DefaultEmbeddingFu
 
 COPY src/ ./src/
 COPY data/ ./data/
-COPY documents/test-cases.json ./documents/test-cases.json
+COPY documents/test-cases.json documents/hw3-cases.json ./documents/
 
 ENV PYTHONPATH=/app/src \
     PYTHONUNBUFFERED=1 \

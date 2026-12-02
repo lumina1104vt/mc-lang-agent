@@ -38,6 +38,7 @@ class Session:
     stats: dict[str, int] = field(default_factory=lambda: {"tool_calls": 0, "llm_calls": 0, "validations": 0,
                                                            "rejected_entries": 0, "ask_user": 0})
     pack_path: str | None = None
+    scanned: set[str] = field(default_factory=set)
     started: float = field(default_factory=time.time)
 
     # --- 載入 ---
@@ -51,6 +52,9 @@ class Session:
         return f"術語庫已載入，共 {len(self.terms.entries)} 筆"
 
     def scan(self, path: str) -> None:
+        if path in self.scanned:      # 同一個路徑不重複掃描（否則警告會重複）
+            return
+        self.scanned.add(path)
         self.path = path
         mods, warns = discover(path)
         self.warnings += warns

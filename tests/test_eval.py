@@ -46,3 +46,37 @@ def test_every_sample_case_runs_with_scripted_model(config, tmp_path, vanilla_as
     for cid in ("T07", "T08", "T09", "T11"):
         assert by[cid]["metrics"]["pack_valid"] is False
     assert (tmp_path / "res" / "summary.md").read_text(encoding="utf-8").startswith("# 測試結果")
+
+
+def test_hw3_cases_run_and_vanilla_metric_works_without_terms(config, tmp_path, vanilla_assets):
+    """關掉術語檢索（對照組）時，原版譯名吻合率仍要能算出來；有 3 筆原版詞可比對。"""
+    from lang_agent.eval_cases import compare
+    cases = json.loads((ROOT / "documents" / "hw3-cases.json").read_text(encoding="utf-8"))
+    assert len(cases) >= 10
+    config.use_terms = False
+    zh = {"Diamond": "鑽石", "Iron Ore": "鐵礦石", "Iron Sword": "鐵劍"}
+    # 把第一個案例的資料換成可與假原版比對的內容
+    d = tmp_path / "h"
+    d.mkdir()
+    (d / "en_us.json").write_text(json.dumps({"a": "Diamond", "b": "Iron Ore", "c": "Iron Sword"}))
+    case = {"id": "H00", "name": "x", "path": str(d / "en_us.json"), "lang": "zh_tw", "expect": {}}
+    row = run_case(case, config, tmp_path / "res",
+                   llm=FakeToolModel(responder=good_policy(case["path"], lambda v: zh[v])))
+    assert row["metrics"]["vanilla_term_total"] == 3 and row["metrics"]["vanilla_term_match"] == 1.0
+    row2 = run_case(case, config, tmp_path / "res2", llm=FakeToolModel(responder=good_policy(case["path"])))
+    assert row2["metrics"]["vanilla_term_match"] == 0.0     # 「譯:Diamond」不是原版譯名
+    assert all((ROOT / c["path"]).is_file() for c in cases)
+
+
+def test_compare_table(tmp_path, monkeypatch):
+    import lang_agent.eval_cases as ev
+    monkeypatch.setattr(ev, "ROOT", tmp_path)
+    for tag, hit in (("without-terms", 0.5), ("with-terms", 1.0)):
+        d = tmp_path / "documents" / "results" / tag
+        d.mkdir(parents=True)
+        (d / "H01.json").write_text(json.dumps({"id": "H01", "seconds": 10.0, "stats": {"llm_calls": 5},
+            "metrics": {"vanilla_term_total": 12, "vanilla_term_match": hit, "placeholder_errors": 0, "missing_keys": 0}}))
+    out = tmp_path / "c.md"
+    ev.compare(["without-terms", "with-terms"], out)
+    text = out.read_text(encoding="utf-8")
+    assert "| H01 | 12 | 6/12 | 12/12 |" in text and "100.0%（12/12）" in text

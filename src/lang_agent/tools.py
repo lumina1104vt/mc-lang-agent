@@ -48,12 +48,14 @@ def build_tools(session: Session, ask_fn: Callable[[str], str]) -> list:
         """掃描路徑，列出所有可翻譯的模組語言檔（有 en_us.json 的）。
         每一筆有 file_id、modid、條目數、需要翻譯的條目數。之後的工具都用 file_id 指定檔案。"""
         counted("list_lang_files")
-        if not session.files:
-            session.scan(path)
+        session.scan(path)
         rows = [{"file_id": fid, "modid": s.mod.modid, "source": s.mod.origin, "total": len(s.source),
                  "to_translate": len(s.todo), "has_reference": bool(s.reference)}
                 for fid, s in session.files.items()]
-        return _j({"files": rows, "warnings": session.warnings})
+        out: dict[str, Any] = {"files": rows, "warnings": session.warnings}
+        if not rows:
+            out["message"] = "沒有任何可翻譯的語言檔。請不要再呼叫其他工具，直接用白話告訴使用者原因（見 warnings）並結束。"
+        return _j(out)
 
     @tool
     def read_lang_file(file_id: str) -> str:
@@ -63,7 +65,8 @@ def build_tools(session: Session, ask_fn: Callable[[str], str]) -> list:
         counted("read_lang_file")
         st = session.files.get(file_id)
         if st is None:
-            return _j({"error": f"沒有這個 file_id：{file_id}", "available": list(session.files)})
+            return _j({"error": f"沒有這個 file_id：{file_id}", "available": list(session.files),
+                       "hint": "file_id 要用 list_lang_files 回傳的值，不是路徑；如果 available 是空的，代表沒有可翻譯的檔案，請結束並回報使用者"})
         pending = st.pending()
         batch = pending[: cfg.batch_size]
         st.last_batch = list(batch)

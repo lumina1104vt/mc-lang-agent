@@ -38,3 +38,9 @@
   1. 系統提示詞改成「沒有編號的 `%s`、`%d` 依出現順序代入參數，順序不可對調；語序需要調整時改用 `%1$s`、`%2$s`」。
   2. `validate.py` 新增：不同類型的未編號格式符（例如 `%s` 與 `%d`）順序必須與原文相同，測試 `test_mixed_types_order_is_checked` 保護。
   3. **仍無法偵測**同類型 `%s` 的順序對調，這是純規則驗證的限制，測試 `test_known_limit_same_type_reorder_is_not_detectable` 明確記錄這個現況。要解決需要人工抽查或另一道語意檢查，列為已知限制與後續改進方向。
+
+### 失敗 6：沒有可翻譯的檔案時，模型反覆呼叫工具，浪費 8 次工具呼叫與 197 秒
+
+- **失敗狀況**（T07，JSON 損壞，`documents/results/baseline/T07.log`）：`list_lang_files` 回傳 `files: []` 與讀取失敗的警告後，模型仍把「路徑」當成 `file_id` 呼叫 `read_lang_file` 四次（每次都得到「沒有這個 file_id」），中間又重複呼叫 `inspect_path` 兩次，最後才向使用者說明 JSON 格式錯誤。總共 9 次模型呼叫、8 次工具呼叫、197.6 秒；同樣沒有東西可翻譯的 T08、T09、T11 只花 27～44 秒、2～3 次模型呼叫。最終結果是對的（沒有輸出資源包、說明了原因），但過程浪費。
+- **原因**：（1）`list_lang_files` 只回傳空列表，沒有告訴模型「到此為止」；（2）`read_lang_file` 的錯誤訊息沒有說明 `file_id` 應該用什麼值；（3）同一個路徑被掃描兩次（啟動時一次、`list_lang_files` 又一次），警告重複出現兩筆，容易讓模型誤判狀況。
+- **解決方法**：`list_lang_files` 在列表為空時回傳明確指示「不要再呼叫其他工具，直接告訴使用者原因並結束」；`read_lang_file` 的錯誤附上提示（`file_id` 要用 `list_lang_files` 回傳的值，不是路徑；`available` 為空代表沒有可翻譯的檔案）；系統提示詞加一條同樣的規則；同一路徑只掃描一次。測試 `test_repeated_list_does_not_duplicate_warnings_and_guides_model_to_stop` 保護。改善後的實測數字見 [測試資料與結果](test-results.md)。

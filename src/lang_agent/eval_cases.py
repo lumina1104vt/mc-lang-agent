@@ -36,7 +36,18 @@ def check_expectations(expect: dict, res: dict, m: dict) -> list[str]:
     return fails
 
 
-def run_case(case: dict, cfg: Config, out_dir: Path, vanilla: TermLibrary | None, llm=None) -> dict:
+_VANILLA_CACHE: dict[tuple[str, str], TermLibrary | None] = {}
+
+
+def vanilla_for(cfg: Config, lang: str) -> TermLibrary | None:
+    """評估用的原版術語對照，與 Agent 有沒有開術語檢索無關（--no-terms 時指標也要算得出來）。"""
+    key = (cfg.assets_dir, lang)
+    if key not in _VANILLA_CACHE:
+        _VANILLA_CACHE[key] = TermLibrary.load(cfg.assets_dir, lang, None, backend="lexical")
+    return _VANILLA_CACHE[key]
+
+
+def run_case(case: dict, cfg: Config, out_dir: Path, vanilla: TermLibrary | None = None, llm=None) -> dict:
     path = case["path"]
     if not Path(path).is_absolute():
         path = str(ROOT / path)
@@ -48,7 +59,7 @@ def run_case(case: dict, cfg: Config, out_dir: Path, vanilla: TermLibrary | None
     t0 = time.time()
     res = run_plain(path, target, ref, cfg, llm=llm, ask_fn=lambda q: next(answers, "請依你的判斷"), out=buf)
     seconds = round(time.time() - t0, 1)
-    m = evaluate_pack(path, res["pack"], target, vanilla)
+    m = evaluate_pack(path, res["pack"], target, vanilla or vanilla_for(cfg, target))
     fails = check_expectations(case.get("expect", {}), res, m)
     row = {"id": case["id"], "name": case["name"], "passed": not fails, "failures": fails, "seconds": seconds,
            "agent_ok": res["ok"], "error": res["error"], "stats": res["stats"], "metrics": m, "pack": res["pack"]}
@@ -59,13 +70,13 @@ def run_case(case: dict, cfg: Config, out_dir: Path, vanilla: TermLibrary | None
 
 def write_table(rows: list[dict], out_dir: Path, tag: str) -> None:
     lines = [f"# 測試結果（{tag}）", "",
-             "| 案例 | 名稱 | 結果 | 耗時(s) | 模型呼叫 | 驗證 | 被退回 | 佔位符錯誤 | 缺 key | 同詞同譯 | 原版譯名吻合 |",
-             "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
+             "| 案例 | 名稱 | 結果 | 耗時(s) | 模型呼叫 | 驗證 | 被退回 | 佔位符錯誤 | 缺 key | 同詞同譯 | 原版譯名吻合 | 可比對條目 |",
+             "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
     for r in rows:
         m, s = r["metrics"], r["stats"]
         lines.append(f"| {r['id']} | {r['name']} | {'通過' if r['passed'] else '失敗'} | {r['seconds']} | {s['llm_calls']} | "
                      f"{s['validations']} | {s['rejected_entries']} | {m['placeholder_errors']} | {m['missing_keys']} | "
-                     f"{m['same_term_same_translation']} | {m['vanilla_term_match']} |")
+                     f"{m['same_term_same_translation']} | {m['vanilla_term_match']} | {m['vanilla_term_total']} |")
     passed = sum(r["passed"] for r in rows)
     lines += ["", f"通過 {passed} / {len(rows)}；總耗時 {round(sum(r['seconds'] for r in rows), 1)} 秒；"
                   f"模型呼叫共 {sum(r['stats']['llm_calls'] for r in rows)} 次。", ""]
@@ -75,6 +86,40 @@ def write_table(rows: list[dict], out_dir: Path, tag: str) -> None:
     (out_dir / "summary.md").write_text("\n".join(lines), encoding="utf-8")
 
 
+def compare(tags: list[str], out_path: Path) -> None:
+    """把不同 tag 的結果並排：每個案例的原版譯名吻合數，以及整體吻合率、耗時、模型呼叫。"""
+    data = {}
+    for t in tags:
+        d = ROOT / "documents" / "results" / t
+        data[t] = {r["id"]: r for r in (json.loads(f.read_text(encoding="utf-8")) for f in sorted(d.glob("*.json")))}
+    ids = sorted(set().union(*[set(v) for v in data.values()]))
+    lines = ["# 改進實驗：結果對照", "", f"組別：{' vs '.join(tags)}", "",
+             "| 案例 | 可比對條目 | " + " | ".join(f"{t} 吻合" for t in tags) + " |", "| --- | --- | " + " | ".join("---" for _ in tags) + " |"]
+    totals = {t: {"hit": 0, "total": 0, "sec": 0.0, "llm": 0, "fail": 0} for t in tags}
+    for i in ids:
+        cells, tot = [], 0
+        for t in tags:
+            r = data[t].get(i)
+            if not r:
+                cells.append("—")
+                continue
+            m = r["metrics"]
+            tot = m["vanilla_term_total"]
+            hit = round((m["vanilla_term_match"] or 0) * tot)
+            cells.append(f"{hit}/{tot}")
+            totals[t]["hit"] += hit
+            totals[t]["total"] += tot
+            totals[t]["sec"] += r["seconds"]
+            totals[t]["llm"] += r["stats"]["llm_calls"]
+            totals[t]["fail"] += m["placeholder_errors"] + m["missing_keys"]
+        lines.append(f"| {i} | {tot} | " + " | ".join(cells) + " |")
+    lines += ["", "| 組別 | 原版譯名吻合率 | 總耗時(s) | 模型呼叫 | 佔位符錯誤＋缺 key |", "| --- | --- | --- | --- | --- |"]
+    for t, v in totals.items():
+        rate = f"{v['hit'] / v['total']:.1%}（{v['hit']}/{v['total']}）" if v["total"] else "—"
+        lines.append(f"| {t} | {rate} | {round(v['sec'], 1)} | {v['llm']} | {v['fail']} |")
+    out_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--cases", default=str(ROOT / "documents" / "test-cases.json"))
@@ -82,7 +127,13 @@ def main() -> int:
     ap.add_argument("--tag", default="baseline", help="結果資料夾名稱，例如 baseline、with-terms")
     ap.add_argument("--no-terms", action="store_true")
     ap.add_argument("--retries", type=int)
+    ap.add_argument("--compare", help="不執行，只把這些 tag 的結果並排，例如 without-terms,with-terms")
     args = ap.parse_args()
+    if args.compare:
+        out = ROOT / "documents" / "results" / "comparison.md"
+        compare(args.compare.split(","), out)
+        print(out.read_text(encoding="utf-8"))
+        return 0
 
     cfg = Config()
     if args.no_terms:
@@ -95,12 +146,11 @@ def main() -> int:
         cases = [c for c in cases if c["id"] in wanted]
     out_dir = ROOT / "documents" / "results" / args.tag
     out_dir.mkdir(parents=True, exist_ok=True)
-    vanilla = TermLibrary.load(cfg.assets_dir, "zh_tw", None, backend="lexical") if cfg.use_terms else None
 
     rows = []
     for c in cases:
         print(f"== {c['id']} {c['name']}", flush=True)
-        rows.append(run_case(c, cfg, out_dir, vanilla))
+        rows.append(run_case(c, cfg, out_dir))
         print(f"   {'通過' if rows[-1]['passed'] else '失敗'} {rows[-1]['seconds']}s {rows[-1]['failures']}", flush=True)
         write_table(rows, out_dir, args.tag)
     return 0

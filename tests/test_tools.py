@@ -142,3 +142,15 @@ def test_broken_json_is_reported_as_warning(config, tmp_path):
     t = {x.name: x for x in build_tools(s, lambda q: "")}
     r = call(t, "list_lang_files", path=str(f))
     assert r["files"] == [] and any("讀取失敗" in w for w in r["warnings"])
+
+
+def test_repeated_list_does_not_duplicate_warnings_and_guides_model_to_stop(config, tmp_path):
+    f = tmp_path / "en_us.json"
+    f.write_text('{"a": "Ruby", "b": ')
+    s = Session(config=config, target="zh_tw")
+    s.scan(str(f))
+    t = {x.name: x for x in build_tools(s, lambda q: "")}
+    r = call(t, "list_lang_files", path=str(f))
+    r = call(t, "list_lang_files", path=str(f))
+    assert len(r["warnings"]) == 1 and "不要再呼叫" in r["message"]
+    assert "hint" in call(t, "read_lang_file", file_id=str(f))

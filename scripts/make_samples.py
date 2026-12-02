@@ -54,7 +54,34 @@ def jar(path: Path, files: dict[str, dict | str]):
         z.writestr("META-INF/MANIFEST.MF", "Manifest-Version: 1.0\n")
 
 
+HW3 = {
+    "h01_ores_ingots": ["Iron Ingot", "Gold Ingot", "Copper Ingot", "Netherite Ingot", "Diamond", "Emerald", "Lapis Lazuli",
+                        "Redstone Dust", "Coal", "Charcoal", "Amethyst Shard", "Raw Iron"],
+    "h02_nether": ["Nether Quartz", "Blaze Rod", "Ghast Tear", "Magma Cream", "Nether Wart", "Soul Sand", "Netherrack",
+                   "Glowstone Dust", "Nether Star", "Crimson Fungus", "Blaze Powder", "Wither Skeleton Skull"],
+    "h03_end": ["Ender Pearl", "Eye of Ender", "End Stone", "Chorus Fruit", "Chorus Flower", "Shulker Shell", "Elytra",
+                "End Crystal", "Dragon's Breath", "Purpur Block", "End Rod", "Dragon Egg"],
+    "h04_redstone": ["Piston", "Sticky Piston", "Observer", "Hopper", "Dropper", "Dispenser", "Redstone Torch",
+                     "Redstone Lamp", "Redstone Repeater", "Redstone Comparator", "Lever", "Daylight Detector"],
+    "h05_tools": ["Diamond Sword", "Iron Pickaxe", "Golden Axe", "Stone Shovel", "Wooden Hoe", "Netherite Helmet",
+                  "Iron Chestplate", "Diamond Leggings", "Golden Boots", "Bow", "Crossbow", "Shield"],
+    "h06_food": ["Golden Apple", "Enchanted Golden Apple", "Cooked Beef", "Bread", "Pumpkin Pie", "Honey Bottle",
+                 "Golden Carrot", "Baked Potato", "Cooked Salmon", "Mushroom Stew", "Cake", "Cookie"],
+    "h07_mobs": ["Creeper", "Skeleton", "Enderman", "Zombie Villager", "Piglin", "Warden", "Wither", "Ender Dragon",
+                 "Blaze", "Ghast", "Villager", "Iron Golem"],
+    "h08_blocks": ["Cobblestone", "Obsidian", "Glowstone", "Sea Lantern", "Bookshelf", "Crying Obsidian",
+                   "Mossy Cobblestone", "Deepslate", "Terracotta", "Amethyst Block", "Honeycomb Block", "Slime Block"],
+    "h09_utility": ["Chest", "Barrel", "Furnace", "Blast Furnace", "Smoker", "Crafting Table", "Anvil", "Enchanting Table",
+                    "Brewing Stand", "Cauldron", "Smithing Table", "Grindstone"],
+    "h10_enchants": ["Sharpness", "Fortune", "Silk Touch", "Unbreaking", "Mending", "Looting", "Efficiency", "Protection",
+                     "Fire Aspect", "Knockback", "Thorns", "Respiration"],
+}
+
+
 def main():
+    for name, words in HW3.items():
+        w(ROOT / "hw3" / name / "en_us.json",
+          {f"entry.hw3.{name[:3]}.{i:02d}": v for i, v in enumerate(words)})
     w(ROOT / "s01_simple" / "en_us.json", SIMPLE)
     w(ROOT / "s02_placeholders" / "en_us.json", HEAVY)
     jar(ROOT / "s03_single_jar" / "craftcore.jar", {"assets/craftcore/lang/en_us.json": {**SIMPLE, **HEAVY}})
