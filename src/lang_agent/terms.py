@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import re
+import zipfile
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -40,6 +41,15 @@ def _read_lang_from_assets(assets_dir: Path, lang: str) -> dict[str, str] | None
     for f in [assets_dir / f"{lang}.json", *assets_dir.rglob(f"{lang}.json")]:
         if f.is_file():
             return parse_lang_json(f.read_bytes())
+    # 新版 Minecraft 的 en_us 在 client jar 裡，不在 assets 索引：到資料夾內的 jar 找
+    for jar in sorted(assets_dir.rglob("*.jar")):
+        try:
+            with zipfile.ZipFile(jar) as z:
+                name = f"assets/minecraft/lang/{lang}.json"
+                if name in z.namelist():
+                    return parse_lang_json(z.read(name))
+        except (zipfile.BadZipFile, OSError):
+            continue
     return None
 
 

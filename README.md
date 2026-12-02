@@ -10,7 +10,7 @@
 
 - Podman
 - 一台 OpenAI 相容的 LLM server（例如 Ollama 的 `/v1` 端點，預設模型 `dsv4p-qwen3.5:9b`，需支援 tool calling）
-- 要用原版術語庫：launcher 的 `assets` 資料夾（含 `indexes/` 與 `objects/`，例如 Prism Launcher 的 `assets`），或直接放有 `en_us.json` 與目標語言 `.json` 的資料夾。原版語言檔不放進 repo。
+- 要用原版術語庫：launcher 的 `assets` 資料夾（含 `indexes/` 與 `objects/`，例如 Prism Launcher 的 `assets`），或直接放有 `en_us.json` 與目標語言 `.json` 的資料夾。新版的 `en_us.json` 在遊戲本體 client jar 裡，要把 `minecraft-<版本>-client.jar` 一起放進 assets 資料夾（Prism：`libraries/com/mojang/minecraft/<版本>/`），程式會自動從 jar 讀取。原版語言檔不放進 repo。
 
 ## 安裝與設定
 

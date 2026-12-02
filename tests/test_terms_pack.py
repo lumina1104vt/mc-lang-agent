@@ -26,3 +26,12 @@ def test_build_pack_structure(tmp_path):
         assert set(z.namelist()) == {"pack.mcmeta", "assets/examplemod/lang/zh_tw.json"}
         assert json.loads(z.read("pack.mcmeta"))["pack"]["pack_format"] == 15
         assert json.loads(z.read("assets/examplemod/lang/zh_tw.json")) == {"a": "甲"}
+
+
+def test_en_us_is_read_from_client_jar(tmp_path):
+    import json, zipfile
+    (tmp_path / "zh_tw.json").write_text(json.dumps({"item.a": "鐵錠"}), encoding="utf-8")
+    with zipfile.ZipFile(tmp_path / "client.jar", "w") as z:
+        z.writestr("assets/minecraft/lang/en_us.json", json.dumps({"item.a": "Iron Ingot"}))
+    lib = TermLibrary.load(str(tmp_path), "zh_tw", None, backend="lexical")
+    assert lib is not None and lib.search("Iron Ingot")[0].target == "鐵錠"
