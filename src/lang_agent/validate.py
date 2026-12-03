@@ -29,6 +29,19 @@ def plain_sequence(text: str) -> list[str]:
     return [m[-1] for m in _PLAIN_RE.findall(text)]
 
 
+def canonical(text: str) -> str:
+    """把沒有編號的格式符依出現順序補上編號（%s %d → %1$s %2$d），
+    讓 `%s of %s` 與 `%1$s / %2$s` 視為相同。"""
+    n = 0
+
+    def number(m: re.Match) -> str:
+        nonlocal n
+        n += 1
+        return f"%{n}$" + m.group(0)[1:]
+
+    return _PLAIN_RE.sub(number, text)
+
+
 def has_letters(text: str) -> bool:
     return any(ch.isalpha() for ch in text)
 
@@ -41,11 +54,15 @@ def check_entry(source: str, translated) -> list[str]:
     if source.strip() and not translated.strip():
         errs.append("譯文是空的")
     src_t, dst_t = tokens(source), tokens(translated)
+    # 有編號與沒編號的寫法等價：全部換成有編號的形式後相同，就視為相同
+    same_form = src_t == dst_t
+    if not same_form and tokens(canonical(source)) == tokens(canonical(translated)):
+        src_t = dst_t
     for tok, n in (src_t - dst_t).items():
         errs.append(f"缺少佔位符或格式碼 {tok!r}（原文 {n} 個）")
     for tok, n in (dst_t - src_t).items():
         errs.append(f"多出佔位符或格式碼 {tok!r}")
-    if not errs:
+    if not errs and same_form:
         a, b = plain_sequence(source), plain_sequence(translated)
         if a != b:
             errs.append("沒有編號的 %s/%d 等格式符順序與原文不同，參數會代入錯誤的位置；"

@@ -46,3 +46,19 @@ def test_numbered_placeholders_may_be_reordered():
 
 def test_mixed_types_order_is_checked():
     assert check_entry("%s has %d items", "%d 個物品屬於 %s")
+
+
+def test_numbered_and_plain_placeholders_are_equivalent():
+    assert check_entry("Line 0: %s of %s", "第 0 行：%1$s / %2$s") == []
+    assert check_entry("Value: %s", "數值：%1$s") == []
+    assert check_entry("%s has %d items", "%2$d 個物品屬於 %1$s") == []
+
+
+def test_numbered_form_still_checks_count_and_type():
+    assert check_entry("%s of %s", "%1$s") != []
+    assert check_entry("%s has %d", "%1$d %2$s") != []
+
+
+def test_plain_order_change_is_still_rejected():
+    errs = check_entry("%s has %d items", "%d 個物品屬於 %s")
+    assert errs and "順序" in errs[0]

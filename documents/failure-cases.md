@@ -44,3 +44,10 @@
 - **失敗狀況**（T07，JSON 損壞，`documents/results/baseline/T07.log`）：`list_lang_files` 回傳 `files: []` 與讀取失敗的警告後，模型仍把「路徑」當成 `file_id` 呼叫 `read_lang_file` 四次（每次都得到「沒有這個 file_id」），中間又重複呼叫 `inspect_path` 兩次，最後才向使用者說明 JSON 格式錯誤。總共 9 次模型呼叫、8 次工具呼叫、197.6 秒；同樣沒有東西可翻譯的 T08、T09、T11 只花 27～44 秒、2～3 次模型呼叫。最終結果是對的（沒有輸出資源包、說明了原因），但過程浪費。
 - **原因**：（1）`list_lang_files` 只回傳空列表，沒有告訴模型「到此為止」；（2）`read_lang_file` 的錯誤訊息沒有說明 `file_id` 應該用什麼值；（3）同一個路徑被掃描兩次（啟動時一次、`list_lang_files` 又一次），警告重複出現兩筆，容易讓模型誤判狀況。
 - **解決方法**：`list_lang_files` 在列表為空時回傳明確指示「不要再呼叫其他工具，直接告訴使用者原因並結束」；`read_lang_file` 的錯誤附上提示（`file_id` 要用 `list_lang_files` 回傳的值，不是路徑；`available` 為空代表沒有可翻譯的檔案）；系統提示詞加一條同樣的規則；同一路徑只掃描一次。測試 `test_repeated_list_does_not_duplicate_warnings_and_guides_model_to_stop` 保護。改善後的實測數字見 [測試資料與結果](test-results.md)。
+
+### 失敗 7：把 `%s` 改寫成 `%1$s` 被驗證器退回，與系統提示詞的建議互相矛盾
+
+- **失敗狀況**（T10，修正後重跑，`documents/results/final/T10.log`）：原文 `Line 0: %s of %s`，模型譯成 `第 0 行：%1$s / %2$s`，驗證器退回 15 筆（「缺少 `%s`（原文 2 個）、多出 `%1$s`、多出 `%2$s`」），模型下一次改回 `%s / %s` 才通過。這是「驗證失敗後重譯」第一次在真實模型上被觸發，最終結果正確，但多花了一次模型呼叫。
+- **原因**：系統提示詞（失敗 5 的修正）要求語序需要調整時改用 `%1$s`、`%2$s`，但驗證器是用「字串完全相同」比對佔位符，`%s` 與 `%1$s` 被當成不同的東西。照提示詞做的模型，即使語序沒變，也會被退回。
+- **解決方法**：`validate.py` 新增 `canonical()`，把沒有編號的格式符依出現順序補上編號（`%s of %s` → `%1$s of %2$s`）；佔位符的數量與類型比對時，有編號與沒編號的寫法視為相同。數量、類型不符仍會被擋，沒有編號的 `%s`、`%d` 調換順序仍會被擋（失敗 5 的規則不變）。測試 `test_numbered_and_plain_placeholders_are_equivalent`、`test_numbered_form_still_checks_count_and_type`、`test_plain_order_change_is_still_rejected` 保護。此修正後的真實模型數字尚未重跑。
+
