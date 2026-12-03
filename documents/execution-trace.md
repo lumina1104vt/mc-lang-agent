@@ -16,7 +16,7 @@ Step 7  Tool Call：build_resource_pack("pack")   → {"pack": "/app/output/pack
 Step 8  最終回覆：回報結果
 ```
 
-上面是流程示意（Tool 名稱、回傳欄位與實作一致），**不是實測紀錄**。
+上面是流程示意（Tool 名稱、回傳欄位與實作一致），不是實測紀錄。
 
 ## 實測紀錄（T02：大量佔位符與格式碼）
 
