@@ -49,5 +49,5 @@
 
 - **失敗狀況**（T10，修正後重跑，`documents/results/final/T10.log`）：原文 `Line 0: %s of %s`，模型譯成 `第 0 行：%1$s / %2$s`，驗證器退回 15 筆（「缺少 `%s`（原文 2 個）、多出 `%1$s`、多出 `%2$s`」），模型下一次改回 `%s / %s` 才通過。這是「驗證失敗後重譯」第一次在真實模型上被觸發，最終結果正確，但多花了一次模型呼叫。
 - **原因**：系統提示詞（失敗 5 的修正）要求語序需要調整時改用 `%1$s`、`%2$s`，但驗證器是用「字串完全相同」比對佔位符，`%s` 與 `%1$s` 被當成不同的東西。照提示詞做的模型，即使語序沒變，也會被退回。
-- **解決方法**：`validate.py` 新增 `canonical()`，把沒有編號的格式符依出現順序補上編號（`%s of %s` → `%1$s of %2$s`）；佔位符的數量與類型比對時，有編號與沒編號的寫法視為相同。數量、類型不符仍會被擋，沒有編號的 `%s`、`%d` 調換順序仍會被擋（失敗 5 的規則不變）。測試 `test_numbered_and_plain_placeholders_are_equivalent`、`test_numbered_form_still_checks_count_and_type`、`test_plain_order_change_is_still_rejected` 保護。此修正後的真實模型數字尚未重跑。
+- **解決方法**：`validate.py` 新增 `canonical()`，把沒有編號的格式符依出現順序補上編號（`%s of %s` → `%1$s of %2$s`）；佔位符的數量與類型比對時，有編號與沒編號的寫法視為相同。數量、類型不符仍會被擋，沒有編號的 `%s`、`%d` 調換順序仍會被擋（失敗 5 的規則不變）。測試 `test_numbered_and_plain_placeholders_are_equivalent`、`test_numbered_form_still_checks_count_and_type`、`test_plain_order_change_is_still_rejected` 保護。**修正後重跑 T10**（`documents/results/final3/T10.log`）：被退回條目 30 → 0、驗證 8 → 6 次、模型呼叫 18 → 16 次，90 筆全數一次通過。（修正前的 30 筆是兩批 tooltip 都用了 `%1$s` 寫法，各退回 15 筆。）
 

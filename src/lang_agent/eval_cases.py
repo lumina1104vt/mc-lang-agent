@@ -59,7 +59,7 @@ def run_case(case: dict, cfg: Config, out_dir: Path, vanilla: TermLibrary | None
     t0 = time.time()
     res = run_plain(path, target, ref, cfg, llm=llm, ask_fn=lambda q: next(answers, "請依你的判斷"), out=buf)
     seconds = round(time.time() - t0, 1)
-    m = evaluate_pack(path, res["pack"], target, vanilla or vanilla_for(cfg, target))
+    m = evaluate_pack(path, res["pack"], target, vanilla or vanilla_for(cfg, target), case.get("parts"))
     fails = check_expectations(case.get("expect", {}), res, m)
     row = {"id": case["id"], "name": case["name"], "passed": not fails, "failures": fails, "seconds": seconds,
            "agent_ok": res["ok"], "error": res["error"], "stats": res["stats"], "metrics": m, "pack": res["pack"]}
@@ -95,7 +95,7 @@ def compare(tags: list[str], out_path: Path) -> None:
     ids = sorted(set().union(*[set(v) for v in data.values()]))
     lines = ["# 改進實驗：結果對照", "", f"組別：{' vs '.join(tags)}", "",
              "| 案例 | 可比對條目 | " + " | ".join(f"{t} 吻合" for t in tags) + " |", "| --- | --- | " + " | ".join("---" for _ in tags) + " |"]
-    totals = {t: {"hit": 0, "total": 0, "sec": 0.0, "llm": 0, "fail": 0} for t in tags}
+    totals = {t: {"hit": 0, "total": 0, "sec": 0.0, "llm": 0, "fail": 0, "phit": 0, "ptotal": 0, "cons": []} for t in tags}
     for i in ids:
         cells, tot = [], 0
         for t in tags:
@@ -112,11 +112,19 @@ def compare(tags: list[str], out_path: Path) -> None:
             totals[t]["sec"] += r["seconds"]
             totals[t]["llm"] += r["stats"]["llm_calls"]
             totals[t]["fail"] += m["placeholder_errors"] + m["missing_keys"]
+            ptot = m.get("vanilla_part_total", 0)
+            totals[t]["ptotal"] += ptot
+            totals[t]["phit"] += round((m.get("vanilla_part_match") or 0) * ptot)
+            if m.get("same_term_same_translation") is not None:
+                totals[t]["cons"].append(m["same_term_same_translation"])
         lines.append(f"| {i} | {tot} | " + " | ".join(cells) + " |")
-    lines += ["", "| 組別 | 原版譯名吻合率 | 總耗時(s) | 模型呼叫 | 佔位符錯誤＋缺 key |", "| --- | --- | --- | --- | --- |"]
+    lines += ["", "| 組別 | 原版譯名吻合率 | 原版部分吻合率 | 同詞同譯率 | 總耗時(s) | 模型呼叫 | 佔位符錯誤＋缺 key |",
+              "| --- | --- | --- | --- | --- | --- | --- |"]
     for t, v in totals.items():
         rate = f"{v['hit'] / v['total']:.1%}（{v['hit']}/{v['total']}）" if v["total"] else "—"
-        lines.append(f"| {t} | {rate} | {round(v['sec'], 1)} | {v['llm']} | {v['fail']} |")
+        prate = f"{v['phit'] / v['ptotal']:.1%}（{v['phit']}/{v['ptotal']}）" if v["ptotal"] else "—"
+        cons = f"{sum(v['cons']) / len(v['cons']):.1%}（{len(v['cons'])} 個案例平均）" if v["cons"] else "—"
+        lines.append(f"| {t} | {rate} | {prate} | {cons} | {round(v['sec'], 1)} | {v['llm']} | {v['fail']} |")
     out_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 

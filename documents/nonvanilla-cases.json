@@ -1,0 +1,132 @@
+[
+  {
+    "id": "N01",
+    "name": "Quantum 系列（功能方塊）",
+    "path": "data/samples/nonvanilla/n01_quantum/en_us.json",
+    "lang": "zh_tw",
+    "parts": [
+      "Anvil",
+      "Beacon",
+      "Bucket",
+      "Chest",
+      "Clock",
+      "Compass",
+      "Furnace",
+      "Glowstone",
+      "Hopper",
+      "Lantern",
+      "Piston",
+      "Torch"
+    ],
+    "expect": {
+      "ok": true,
+      "pack": true,
+      "placeholder_errors": 0,
+      "missing_keys": 0
+    }
+  },
+  {
+    "id": "N02",
+    "name": "Aether 系列（礦物）",
+    "path": "data/samples/nonvanilla/n02_aether/en_us.json",
+    "lang": "zh_tw",
+    "parts": [
+      "Amethyst",
+      "Clay",
+      "Coal",
+      "Copper",
+      "Diamond",
+      "Emerald",
+      "Flint",
+      "Glowstone",
+      "Lapis",
+      "Obsidian",
+      "Quartz",
+      "Redstone"
+    ],
+    "expect": {
+      "ok": true,
+      "pack": true,
+      "placeholder_errors": 0,
+      "missing_keys": 0
+    }
+  },
+  {
+    "id": "N03",
+    "name": "Rune 系列（工具與裝備）",
+    "path": "data/samples/nonvanilla/n03_rune/en_us.json",
+    "lang": "zh_tw",
+    "parts": [
+      "Axe",
+      "Boots",
+      "Bow",
+      "Chestplate",
+      "Helmet",
+      "Hoe",
+      "Leggings",
+      "Pickaxe",
+      "Shield",
+      "Shovel",
+      "Sword",
+      "Trident"
+    ],
+    "expect": {
+      "ok": true,
+      "pack": true,
+      "placeholder_errors": 0,
+      "missing_keys": 0
+    }
+  },
+  {
+    "id": "N04",
+    "name": "Void 系列（生物）",
+    "path": "data/samples/nonvanilla/n04_void/en_us.json",
+    "lang": "zh_tw",
+    "parts": [
+      "Chicken",
+      "Cow",
+      "Creeper",
+      "Enderman",
+      "Pig",
+      "Sheep",
+      "Skeleton",
+      "Slime",
+      "Spider",
+      "Villager",
+      "Witch",
+      "Zombie"
+    ],
+    "expect": {
+      "ok": true,
+      "pack": true,
+      "placeholder_errors": 0,
+      "missing_keys": 0
+    }
+  },
+  {
+    "id": "N05",
+    "name": "Arcane 系列（方塊混合）",
+    "path": "data/samples/nonvanilla/n05_arcane/en_us.json",
+    "lang": "zh_tw",
+    "parts": [
+      "Anvil",
+      "Beacon",
+      "Cauldron",
+      "Chest",
+      "Diamond",
+      "Emerald",
+      "Furnace",
+      "Glowstone",
+      "Hopper",
+      "Lantern",
+      "Obsidian",
+      "Torch"
+    ],
+    "expect": {
+      "ok": true,
+      "pack": true,
+      "placeholder_errors": 0,
+      "missing_keys": 0
+    }
+  }
+]

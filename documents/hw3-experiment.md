@@ -109,3 +109,27 @@ podman run -it --rm -v ./documents/results:/app/documents/results:Z \
 - 測試資料全是原版已有的名稱，是術語庫效果最大的情境；模組自創的名稱不會受益。
 - 吻合指標是完全相同字串，近義但不同字（如 螢光石粉）一律算不吻合。
 - 只測一個模型、一個目標語言（zh_tw）。
+
+## 補充實驗：非原版名稱
+
+上面的測試資料全是原版已有的名稱。這個補充實驗檢查術語庫對「自創詞加原版單字」的名稱（例如 `Quantum Furnace`）有沒有幫助，或會不會造成傷害。
+
+- 假設：術語庫對非原版名稱沒有幫助，也沒有傷害（不會讓譯名變差）。
+- 測試資料：`documents/nonvanilla-cases.json`，5 個案例（N01～N05），每個 12 筆，自創詞（Quantum、Aether、Rune、Void、Arcane）重複出現，名稱中含原版單字（Furnace、Diamond、Sword…）。
+- 指標：
+  - **原版部分吻合率**：條目含原版單字、且原版語言檔有同名單字條目時，譯文是否含該原版譯名。
+  - **同詞同譯率**：同一個詞在所有條目中的譯法是否一致（只計算原文完全相同的條目，所以對這組資料多半沒有值）。
+  - 自創詞譯得好不好沒有標準答案，不自動計算，另外人工抽看。
+- 執行：
+
+```bash
+podman run -it --rm --network host --env-file .env \
+  -v ./documents/results:/app/documents/results:Z -v ~/assets:/app/assets:ro,Z \
+  mc-lang-agent python -m lang_agent.eval_cases --cases /app/documents/nonvanilla-cases.json --no-terms --tag nonvan-without
+# 同上，拿掉 --no-terms，--tag nonvan-with
+podman run -it --rm -v ./documents/results:/app/documents/results:Z \
+  mc-lang-agent python -m lang_agent.eval_cases --compare nonvan-without,nonvan-with
+```
+
+結果：待實測。
+

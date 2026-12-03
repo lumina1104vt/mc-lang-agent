@@ -77,8 +77,25 @@ HW3 = {
                      "Fire Aspect", "Knockback", "Thorns", "Respiration"],
 }
 
+# 非原版名稱：自創詞（Quantum、Aether…）加上原版單字。測原版單字有沒有被譯成原版譯名，以及同一個自創詞是否一致
+NONVANILLA = {
+    "n01_quantum": ["Quantum Furnace", "Quantum Chest", "Quantum Anvil", "Quantum Hopper", "Quantum Piston", "Quantum Beacon",
+                    "Quantum Lantern", "Quantum Torch", "Quantum Compass", "Quantum Clock", "Quantum Bucket", "Quantum Glowstone"],
+    "n02_aether": ["Aether Diamond", "Aether Emerald", "Aether Obsidian", "Aether Glowstone", "Aether Coal", "Aether Copper",
+                   "Aether Redstone", "Aether Lapis", "Aether Quartz", "Aether Amethyst", "Aether Flint", "Aether Clay"],
+    "n03_rune": ["Rune Sword", "Rune Pickaxe", "Rune Shovel", "Rune Axe", "Rune Hoe", "Rune Helmet", "Rune Chestplate",
+                 "Rune Leggings", "Rune Boots", "Rune Bow", "Rune Shield", "Rune Trident"],
+    "n04_void": ["Void Creeper", "Void Zombie", "Void Skeleton", "Void Spider", "Void Enderman", "Void Villager", "Void Slime",
+                 "Void Witch", "Void Cow", "Void Pig", "Void Sheep", "Void Chicken"],
+    "n05_arcane": ["Arcane Furnace", "Arcane Chest", "Arcane Torch", "Arcane Lantern", "Arcane Diamond", "Arcane Emerald",
+                   "Arcane Obsidian", "Arcane Anvil", "Arcane Beacon", "Arcane Glowstone", "Arcane Hopper", "Arcane Cauldron"],
+}
+
 
 def main():
+    for name, words in NONVANILLA.items():
+        w(ROOT / "nonvanilla" / name / "en_us.json",
+          {f"entry.nonvan.{name[:3]}.{i:02d}": v for i, v in enumerate(words)})
     for name, words in HW3.items():
         w(ROOT / "hw3" / name / "en_us.json",
           {f"entry.hw3.{name[:3]}.{i:02d}": v for i, v in enumerate(words)})

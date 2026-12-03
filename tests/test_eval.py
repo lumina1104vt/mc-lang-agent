@@ -80,3 +80,20 @@ def test_compare_table(tmp_path, monkeypatch):
     ev.compare(["without-terms", "with-terms"], out)
     text = out.read_text(encoding="utf-8")
     assert "| H01 | 12 | 6/12 | 12/12 |" in text and "100.0%（12/12）" in text
+
+
+def test_vanilla_part_metric_counts_vanilla_words_inside_compound_names(config, tmp_path, vanilla_assets):
+    d = tmp_path / "n"
+    d.mkdir()
+    (d / "en_us.json").write_text(json.dumps({"a": "Quantum Diamond", "b": "Quantum Iron Sword"}))
+    case = {"id": "N00", "name": "x", "path": str(d / "en_us.json"), "lang": "zh_tw", "parts": ["Diamond"], "expect": {}}
+    config.use_terms = False
+    good = run_case(case, config, tmp_path / "r1", llm=FakeToolModel(responder=good_policy(case["path"], lambda v: "量子鑽石" if "Diamond" in v else "量子鐵劍")))
+    assert good["metrics"]["vanilla_part_total"] == 1 and good["metrics"]["vanilla_part_match"] == 1.0
+    bad = run_case(case, config, tmp_path / "r2", llm=FakeToolModel(responder=good_policy(case["path"], lambda v: "量子金剛石" if "Diamond" in v else "量子鐵劍")))
+    assert bad["metrics"]["vanilla_part_match"] == 0.0
+
+
+def test_nonvanilla_cases_exist():
+    cases = json.loads((ROOT / "documents" / "nonvanilla-cases.json").read_text(encoding="utf-8"))
+    assert len(cases) == 5 and all((ROOT / c["path"]).is_file() and c["parts"] for c in cases)
